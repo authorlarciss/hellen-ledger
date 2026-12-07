@@ -1,0 +1,188 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hellen-ledger"
+dynamic = ["version"]
+description = "hellen-ledger — летопись Hellenic: сессии, турны, пины и выжимки"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "hellen-alphabet>=0.1,<0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pytest-asyncio>=0.24",
+    "import-linter>=2.0",
+]
+
+[tool.uv.sources]
+hellen-alphabet = { path = "../hellen-alphabet", editable = true }
+
+[tool.setuptools.dynamic]
+version = { attr = "hellen_ledger.mu.public.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hellen_ledger*"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+# Манифест модуля: модули выводятся из дерева и сверяются с этим списком.
+[tool.hellen]
+name = "hellen-ledger"
+domain = "ledger"
+primary_role = "beta"
+modules = ["alpha", "beta", "delta", "epsilon", "gamma", "iota", "mu", "sigma", "zeta", "psi"]
+provides = ["ISessionLog", "ILedgerStore"]
+consumes = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = [".", "tau"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hellen_ledger"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = [".", "../hellen-alphabet"]
+show_error_codes = true
+pretty = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q"
+testpaths = ["tau"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+
+[tool.importlinter]
+root_package = "hellen_ledger"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Модули независимы"
+type = "independence"
+modules = [
+    "hellen_ledger.alpha",
+    "hellen_ledger.beta",
+    "hellen_ledger.delta",
+    "hellen_ledger.epsilon",
+    "hellen_ledger.gamma",
+    "hellen_ledger.iota",
+    "hellen_ledger.mu",
+    "hellen_ledger.sigma",
+    "hellen_ledger.zeta"
+]
+ignore_imports = [
+    "hellen_ledger.psi.contracts.** -> hellen_ledger.alpha.**",
+    "hellen_ledger.psi.contracts.** -> hellen_ledger.beta.**",
+    "hellen_ledger.psi.contracts.** -> hellen_ledger.delta.**",
+    "hellen_ledger.psi.contracts.** -> hellen_ledger.gamma.**",
+    "hellen_ledger.psi.contracts.** -> hellen_ledger.mu.**",
+    "hellen_ledger.psi.contracts.** -> hellen_ledger.sigma.**"
+]
+unmatched_ignore_imports_alerting = "error"
+
+[[tool.importlinter.contracts]]
+name = "Psi и main не импортируют _internal напрямую"
+type = "forbidden"
+source_modules = [
+    "hellen_ledger.psi",
+    "hellen_ledger.main",
+]
+forbidden_modules = [
+    "hellen_ledger.alpha._internal",
+    "hellen_ledger.beta._internal",
+    "hellen_ledger.delta._internal",
+    "hellen_ledger.epsilon._internal",
+    "hellen_ledger.gamma._internal",
+    "hellen_ledger.iota._internal",
+    "hellen_ledger.mu._internal",
+    "hellen_ledger.sigma._internal",
+    "hellen_ledger.zeta._internal"
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Public не импортирует _internal (кроме resolver)"
+type = "forbidden"
+source_modules = [
+    "hellen_ledger.alpha.public",
+    "hellen_ledger.beta.public",
+    "hellen_ledger.delta.public",
+    "hellen_ledger.epsilon.public",
+    "hellen_ledger.gamma.public",
+    "hellen_ledger.iota.public",
+    "hellen_ledger.mu.public",
+    "hellen_ledger.sigma.public",
+    "hellen_ledger.zeta.public"
+]
+forbidden_modules = [
+    "hellen_ledger.alpha._internal",
+    "hellen_ledger.beta._internal",
+    "hellen_ledger.delta._internal",
+    "hellen_ledger.epsilon._internal",
+    "hellen_ledger.gamma._internal",
+    "hellen_ledger.iota._internal",
+    "hellen_ledger.mu._internal",
+    "hellen_ledger.sigma._internal",
+    "hellen_ledger.zeta._internal"
+]
+ignore_imports = [
+    "hellen_ledger.delta.public.resolver -> hellen_ledger.delta._internal.store",
+    "hellen_ledger.sigma.public.resolver -> hellen_ledger.sigma._internal.setup",
+]
+unmatched_ignore_imports_alerting = "error"
+
+[[tool.importlinter.contracts]]
+name = "Zeta._internal не импортируется никем"
+type = "forbidden"
+source_modules = [
+    "hellen_ledger.alpha",
+    "hellen_ledger.beta",
+    "hellen_ledger.delta",
+    "hellen_ledger.epsilon",
+    "hellen_ledger.gamma",
+    "hellen_ledger.iota",
+    "hellen_ledger.mu",
+    "hellen_ledger.sigma",
+    "hellen_ledger.zeta",
+    "hellen_ledger.psi",
+    "hellen_ledger.main"
+]
+forbidden_modules = [
+    "hellen_ledger.zeta._internal",
+]
+
+[[tool.importlinter.contracts]]
+name = "main импортирует только psi"
+type = "forbidden"
+source_modules = ["hellen_ledger.main"]
+forbidden_modules = [
+    "hellen_ledger.alpha",
+    "hellen_ledger.beta",
+    "hellen_ledger.delta",
+    "hellen_ledger.epsilon",
+    "hellen_ledger.gamma",
+    "hellen_ledger.iota",
+    "hellen_ledger.mu",
+    "hellen_ledger.sigma",
+    "hellen_ledger.zeta"
+]
+allow_indirect_imports = true
