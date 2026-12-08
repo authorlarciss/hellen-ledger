@@ -7,6 +7,8 @@ name = "hellen-ledger"
 dynamic = ["version"]
 description = "hellen-ledger — летопись Hellenic: сессии, турны, пины и выжимки"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
     "hellen-alphabet>=0.1,<0.2",
