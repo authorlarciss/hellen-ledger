@@ -78,6 +78,8 @@ TOML-writer не нужен. Это осознанное отклонение о
 `Ledger` (`psi/core.py`) — единственный вход:
 
 - `setup`, `create_session`, `sessions`, `session`;
+- сессия хранит `role` как адрес/ID роли и `role_rev` как снимок; ledger не
+  интерпретирует роль и не проверяет её существование (ADR-0003);
 - `acquire`/`heartbeat`/`release`;
 - `append_turn` (в dynamic-сессии сразу пишет fallback-выжимку 1:1);
 - `add_pin`, `write_dyn`, `add_effect`;

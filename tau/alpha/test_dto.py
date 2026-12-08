@@ -49,6 +49,7 @@ def session(session_id: str = "s-1", mode: ContextMode = ContextMode.DYNAMIC) ->
         context_mode=mode,
         created_at=NOW,
         budget=Budget(turns=10),
+        role_rev=3,
     )
 
 
@@ -95,6 +96,18 @@ def test_budget_validation() -> None:
     assert Budget(turns=1).turns == 1
     with pytest.raises(ValueError):
         Budget(turns=0)
+
+
+def test_role_rev_validation() -> None:
+    assert session().role_rev == 3
+    with pytest.raises(ValueError):
+        Session(
+            id=SessionId("s"),
+            role="hellen://axis/entity/role-dev",
+            cwd="/work",
+            created_at=NOW,
+            role_rev=-1,
+        )
 
 
 def test_turn_author_rules() -> None:

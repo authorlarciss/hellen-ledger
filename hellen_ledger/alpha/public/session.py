@@ -51,6 +51,8 @@ class Session:
     context_mode: ContextMode = ContextMode.DYNAMIC
     parent_session: SessionId | None = None
     budget: Budget | None = None
+    #: Ревизия объекта роли на момент создания сессии; адрес роли — в `role`.
+    role_rev: int | None = None
 
     def __post_init__(self) -> None:
         if not str(self.id):
@@ -66,6 +68,12 @@ class Session:
             object.__setattr__(self, "context_mode", ContextMode(self.context_mode))
         if self.context_mode is ContextMode.STATIC and self.parent_session is not None:
             raise ValueError("static session cannot inherit another session")
+        if self.role_rev is not None and (
+            isinstance(self.role_rev, bool)
+            or not isinstance(self.role_rev, int)
+            or self.role_rev < 0
+        ):
+            raise ValueError("session role_rev must be a non-negative integer or None")
 
     @property
     def address(self) -> Address:

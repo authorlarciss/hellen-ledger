@@ -114,6 +114,7 @@ def session_payload(session: Session) -> Json:
     """Payload для `session_created`."""
     return {
         "role": session.role,
+        "role_rev": session.role_rev,
         "cwd": session.cwd,
         "context_mode": str(session.context_mode),
         "project": session.project,
@@ -128,6 +129,7 @@ def session_to_data(session: Session) -> Json:
     return {
         "id": str(session.id),
         "role": session.role,
+        "role_rev": session.role_rev,
         "cwd": session.cwd,
         "project": session.project,
         "context_mode": str(session.context_mode),
@@ -166,6 +168,7 @@ def session_from_data(data: Json) -> Session:
         context_mode=ContextMode(str(data.get("context_mode", "dynamic"))),
         parent_session=None if parent is None else SessionId(str(parent)),
         budget=budget,
+        role_rev=None if data.get("role_rev") is None else int(data["role_rev"]),
         created_at=_moment(str(_need(data, "created_at"))),
     )
 

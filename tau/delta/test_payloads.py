@@ -60,6 +60,7 @@ def session() -> Session:
         role="dev",
         cwd="/work",
         context_mode=ContextMode.DYNAMIC,
+        role_rev=3,
         created_at=NOW,
     )
 
